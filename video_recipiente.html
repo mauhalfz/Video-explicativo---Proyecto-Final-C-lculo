@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Del presupuesto al máximo: el cálculo detrás del recipiente de $20</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6fa;--grid:#d5e0ee;--ink:#17325c;--pen:#c8352b;--soft:#e7eef8;--card:#fff;--mut:#5b6b85;--ok:#1f7a4d;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1829;--grid:#1d2c47;--ink:#dbe6fa;--pen:#ff7b6e;--soft:#18253d;--card:#14213a;--mut:#93a4c2;--ok:#5fd39a}}
+:root[data-theme="dark"]{--bg:#0f1829;--grid:#1d2c47;--ink:#dbe6fa;--pen:#ff7b6e;--soft:#18253d;--card:#14213a;--mut:#93a4c2;--ok:#5fd39a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;min-height:100vh;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+.bar{height:5px;background:var(--soft);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--pen)}
+.stage{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:22px;margin-top:12px;min-height:430px}
+h1{font:600 28px/1.2 "Caveat",cursive;font-size:36px;margin:0 0 4px;color:var(--pen)}
+h2{font-size:20px;margin:0 0 12px}
+.f{font-family:ui-monospace,Menlo,monospace;background:var(--soft);padding:8px 12px;border-left:4px solid var(--ink);margin:8px 0;overflow-x:auto;white-space:nowrap}
+.f.k{border-color:var(--pen)}
+.step{opacity:0;transform:translateY(6px);transition:.5s}.step.on{opacity:1;transform:none}
+table{border-collapse:collapse;width:100%;font-size:14px;display:block;overflow-x:auto}td,th{border:1px solid var(--grid);padding:6px 8px;text-align:right;white-space:nowrap}th{background:var(--soft)}
+tr.hi td{background:var(--soft);font-weight:600}
+.cap{margin-top:12px;padding:12px 16px;background:var(--ink);color:var(--bg);border-radius:6px;min-height:72px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+button{font:inherit;padding:8px 14px;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{background:var(--soft)}button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+.dots{display:flex;gap:6px;flex:1;justify-content:center}.dots b{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);cursor:pointer}.dots b.a{background:var(--pen);border-color:var(--pen)}
+svg{width:100%;height:auto;max-height:300px}
+.note{font:600 22px "Caveat",cursive;color:var(--pen)}
+.g{display:grid;gap:14px;grid-template-columns:1fr 1fr}@media(max-width:640px){.g{grid-template-columns:1fr}}
+input[type=range]{width:100%;accent-color:var(--pen)}
+.big{font-size:26px;font-weight:600}
+</style></head><body><div class="wrap">
+<div class="bar"><i id="p"></i></div>
+<div class="stage" id="s" aria-live="polite"></div>
+<div class="cap" id="c"></div>
+<div class="ctl"><button id="pl">⏸ Pausa</button><button id="pr">◀</button><div class="dots" id="d"></div><button id="nx">▶</button><button id="so">🔇 Voz: no</button></div>
+</div>
+<script>
+const PI=Math.PI,hB=r=>(18/PI-0.05*(r+0.1)**2)/(0.02*(r+0.05)),H=r=>Math.min(35,hB(r)),V=r=>PI*r*r*H(r);
+function chart(mark,showLabels){const x=r=>40+(r-3.5)/4*540,y=v=>270-(v-1300)/2500*250;let a='',b='';
+for(let r=3.5;r<=7.112;r+=0.02){const p=(r<5.7176?a:b);const s=x(r).toFixed(1)+','+y(V(r)).toFixed(1)+' ';r<5.7176?a+=s:b+=s}
+let m='';if(mark){m=`<line x1="${x(mark)}" x2="${x(mark)}" y1="10" y2="270" stroke="var(--mut)" stroke-dasharray="4"/><circle cx="${x(mark)}" cy="${y(V(mark))}" r="6" fill="var(--ink)"/>`}
+const L=showLabels?`<text x="${x(5.72)-110}" y="${y(3594)+36}" fill="var(--ink)" font-size="12">cambio de tramo 5.7176</text><text x="${x(6.13)-30}" y="${y(3619)-12}" fill="var(--pen)" font-size="12" font-weight="600">máx 6.1303 · 3618.84</text><text x="${x(7.112)-110}" y="${y(3471)+22}" fill="var(--ink)" font-size="12">límite por ancho 7.112</text>`:'';
+return `<svg viewBox="0 0 600 300" role="img" aria-label="Capacidad máxima pagable según el radio"><line x1="40" y1="270" x2="580" y2="270" stroke="var(--ink)"/><line x1="40" y1="10" x2="40" y2="270" stroke="var(--ink)"/>
+<polyline points="${a}" fill="none" stroke="var(--ink)" stroke-width="3"/><polyline points="${b}" fill="none" stroke="var(--pen)" stroke-width="3"/>${m}${L}
+<text x="300" y="292" text-anchor="middle" font-size="12" fill="var(--mut)">radio r (cm) — de 3.5 a 7.5</text><text x="6" y="20" font-size="12" fill="var(--mut)">V (cm³)</text></svg>`}
+const S=[
+{t:'El reto: la mayor capacidad con $20',n:'Hay que construir un recipiente cilíndrico cerrado con el mayor volumen posible, sin pasar de veinte pesos. Las incógnitas son el radio r y la altura h. Todo el proyecto es una pregunta de optimización: maximizar el volumen sujeto a restricciones.',
+h:()=>`<h2>Maximizar V = πr²h</h2><div class="g"><div><div class="f step">20 ≤ h ≤ 35 cm</div><div class="f step">2π(r+0.05) ≤ 45 cm → r ≤ 7.112</div><div class="f step">espesor t = 0.1 cm</div><div class="f k step">Costo C(r,h) ≤ $20</div></div><div><p class="step">Precios: tapa $200/m², fondo $300/m², pared $100/m², más $2 fijos de unión y cierre.</p><p class="note step">Decisión de diseño → restricción matemática. Cada límite físico se vuelve una desigualdad.</p></div></div>`},
+{t:'Del dinero a una función',n:'Pasamos los precios de metros cuadrados a centímetros cuadrados y sumamos las áreas. Los discos usan radio r más 0.1 por el espesor, y la pared se enrolla en su circunferencia media, r más 0.05. Si gastamos exactamente veinte pesos, podemos despejar la altura: así dos variables se reducen a una sola.',
+h:()=>`<div class="f step">C = 0.02π(r+0.1)² + 0.03π(r+0.1)² + 0.01·2π(r+0.05)·h + 2</div><div class="f step">C = 0.05π(r+0.1)² + 0.02π·h·(r+0.05) + 2</div><div class="f k step">C = 20 ⇒ h(r) = [18/π − 0.05(r+0.1)²] / [0.02(r+0.05)]</div><p class="step">h(r) es <b>decreciente</b>: más radio = discos más caros = menos pared. Es el compromiso central del diseño. Y como V = πr²·h(r) ya depende solo de r, podemos derivar.</p>`},
+{t:'Dos regímenes: función a trozos',n:'Para cada radio conviene la mayor altura permitida. Mientras el presupuesto alcance, esa altura es 35 centímetros: el volumen es 35πr², que solo crece. En r igual a 5.7176 el dinero ya no alcanza para 35, y desde ahí manda el presupuesto. Ese punto es un cambio de tramo, no el máximo. La altura mínima de 20 se verifica: en r igual a 7.112, h vale 21.84.',
+h:()=>`<div class="f step">V(r) = 35πr²  si 0 &lt; r ≤ 5.7176</div><div class="f step">V(r) = πr²·h(r)  si 5.7176 &lt; r ≤ 7.1120</div>${chart(5.7176,true)}<p class="step">El tope de radio lo pone el <b>ancho de la lámina</b> (7.112), no la altura mínima (7.3452).</p>`},
+{t:'La derivada encuentra el óptimo',n:'En el primer tramo la derivada es positiva: crece siempre. En el segundo, derivamos y el numerador se factoriza como r por r más 0.1 por un cuadrático. La fórmula general da r igual a 6.1303. Probando signos: antes es positiva, después negativa, y la segunda derivada es negativa. Es un máximo. Ojo: el 6.0309 de la entrega anterior era un error de transcripción.',
+h:()=>`<div class="f step">V′(r) = r(r+0.1)·[900 − 0.025π − 0.75πr − 7.5πr²] / (r+0.05)²</div><div class="f k step">r = 6.1303 cm → h = 30.6516 cm → V = 3618.84 cm³</div><table class="step"><tr><th>Intervalo</th><th>Prueba</th><th>Signo V′</th><th>V</th></tr><tr><td>5.7176 &lt; r &lt; 6.1303</td><td>r=6 → +37.55</td><td>+</td><td>crece</td></tr><tr><td>6.1303 &lt; r ≤ 7.112</td><td>r=7 → −271.09</td><td>−</td><td>decrece</td></tr></table><p class="step">V″(6.1303) ≈ −291.2 &lt; 0 ⇒ máximo local.</p>`},
+{t:'Máximo global: comparar candidatos',n:'En un intervalo cerrado, el máximo está en un punto crítico o en un extremo. Comparamos los tres candidatos. El punto crítico gana: 24 centímetros cúbicos más que el cambio de tramo y casi 148 más que el extremo por ancho. Fíjate también que la curva es muy plana cerca del óptimo, y eso será clave para redondear.',
+h:()=>`<table class="step"><tr><th>Candidato</th><th>r</th><th>h</th><th>V (cm³)</th></tr><tr><td>Cambio de tramo</td><td>5.7176</td><td>35.00</td><td>3594.59</td></tr><tr class="hi"><td>Punto crítico</td><td>6.1303</td><td>30.65</td><td>3618.84</td></tr><tr><td>Límite por ancho</td><td>7.1120</td><td>21.84</td><td>3471.09</td></tr></table>${chart(6.1303,true)}`},
+{t:'Explora: mueve el radio',n:'Mueve el control. Con radios chicos manda la altura de 35 y el volumen sube. Después de 5.7176 la altura baja para pagar discos más anchos. Ves cómo el volumen sube, llega a un tope cerca de 6.13 y cae. Eso es exactamente lo que dice el signo de la derivada.',
+h:()=>`<div id="ex"></div><input id="rg" type="range" min="4" max="7.112" step="0.01" value="5" aria-label="Radio"><div id="out" class="f"></div>`,
+after(){const rg=document.getElementById('rg');const u=()=>{const r=+rg.value;document.getElementById('ex').innerHTML=chart(r,false);
+const c=0.05*PI*(r+0.1)**2+0.02*PI*H(r)*(r+0.05)+2;document.getElementById('out').innerHTML=`r = ${r.toFixed(2)} cm · h = ${H(r).toFixed(2)} cm (${r<5.7176?'tope 35':'por presupuesto'}) · V = ${V(r).toFixed(1)} cm³ · costo = $${c.toFixed(2)}`};rg.oninput=u;u()}},
+{t:'Del óptimo teórico a lo que se puede cortar',n:'Con regla y escuadra solo se marca al milímetro. Probamos radios al milímetro cerca del óptimo: para cada uno, redondeamos el largo de lámina hacia arriba, para que cierre, y tomamos la mayor altura al milímetro que no pase de veinte pesos. Gana r igual a 6.1 y h igual a 30.9. Pierde solo 6.67 centímetros cúbicos, el 0.18 por ciento, gracias a que el máximo es plano. El margen es de menos de medio centavo: por eso no se debe cortar arriba de 30.9.',
+h:()=>`<table class="step"><tr><th>r</th><th>Largo corte</th><th>h corte</th><th>Costo</th><th>V</th></tr><tr><td>6.0</td><td>38.1</td><td>31.9</td><td>$19.9988</td><td>3607.81</td></tr><tr class="hi"><td>6.1</td><td>38.7</td><td>30.9</td><td>$19.9964</td><td>3612.17</td></tr><tr><td>6.2</td><td>39.3</td><td>29.9</td><td>$19.9852</td><td>3610.81</td></tr></table><div class="f k step">Pared 38.7×30.9 · discos R = 6.2 · V ≈ 3.61 L · 99.82 % del máximo</div><p class="step">Redondear antes de tiempo falla: r = 5.718 daba $20.0015 y rebasaba el presupuesto. Se redondea al final y hacia el lado seguro.</p>`},
+{t:'Cómo se conectan cálculo y diseño',n:'Para cerrar: cada decisión de diseño tuvo una contraparte matemática. El presupuesto se volvió una función, los límites físicos se volvieron un dominio, la derivada encontró el equilibrio entre discos y pared, y la comparación de extremos garantizó que fuera el máximo global. Por último, el criterio de ingeniería, la tolerancia al milímetro, se apoyó en la planicie de la curva. Verificarlo con agua, o con arroz, cierra el ciclo entre teoría y objeto real.',
+h:()=>`<table class="step"><tr><th style="text-align:left">Decisión de diseño</th><th style="text-align:left">Herramienta de cálculo</th></tr><tr><td style="text-align:left">Tope de $20</td><td style="text-align:left">C(r,h)=20 → h(r)</td></tr><tr><td style="text-align:left">Alturas y ancho de lámina</td><td style="text-align:left">Dominio y función a trozos</td></tr><tr><td style="text-align:left">Equilibrar discos vs. pared</td><td style="text-align:left">V′(r)=0 y signo de V′</td></tr><tr><td style="text-align:left">¿Es el mejor posible?</td><td style="text-align:left">Comparar con los extremos</td></tr><tr><td style="text-align:left">Medidas al mm</td><td style="text-align:left">Máximo plano → pérdida de 0.18 %</td></tr><tr><td style="text-align:left">Validar el objeto</td><td style="text-align:left">Medir V real vs. 3612.17 (±3 %)</td></tr></table>`}
+];
+let i=0,playing=true,voice=false,tm=null,t0=0,dur=1,steps=[];
+const $=id=>document.getElementById(id);
+S.forEach((_,k)=>{const b=document.createElement('b');b.tabIndex=0;b.onclick=()=>go(k);$('d').appendChild(b)});
+function go(k){i=(k+S.length)%S.length;const s=S[i];$('s').innerHTML=`<h1>${s.t}</h1>`+s.h();s.after&&s.after();$('c').textContent=s.n;
+[...$('d').children].forEach((b,j)=>b.classList.toggle('a',j==i));
+steps=[...document.querySelectorAll('.step')];steps.forEach(e=>e.classList.remove('on'));
+dur=Math.max(14000,s.n.length*75);t0=performance.now();
+if('speechSynthesis'in window){speechSynthesis.cancel();if(voice){const u=new SpeechSynthesisUtterance(s.n);u.lang='es-MX';u.rate=.95;speechSynthesis.speak(u)}}}
+function tick(now){const e=now-t0;if(playing){$('p').style.width=((i+Math.min(e/dur,1))/S.length*100)+'%';
+const n=Math.floor(e/dur*(steps.length+1)*1.1);steps.forEach((el,j)=>el.classList.toggle('on',j<n));
+if(e>dur+1500){go(i+1)}}else{t0=now-(window._e||0)}window._e=now-t0;requestAnimationFrame(tick)}
+$('pl').onclick=()=>{playing=!playing;$('pl').textContent=playing?'⏸ Pausa':'▶ Reproducir';if('speechSynthesis'in window){playing?speechSynthesis.resume():speechSynthesis.pause()}};
+$('nx').onclick=()=>go(i+1);$('pr').onclick=()=>go(i-1);
+$('so').onclick=()=>{voice=!voice;$('so').textContent=voice?'🔊 Voz: sí':'🔇 Voz: no';go(i)};
+go(0);requestAnimationFrame(tick);
+</script></body></html>
